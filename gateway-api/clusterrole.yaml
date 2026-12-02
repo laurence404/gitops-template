@@ -1,0 +1,16 @@
+# https://github.com/kubernetes/kubernetes/issues/133048
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gateway-api-admin
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-admin: "true"
+    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+rules:
+- apiGroups: ["gateway.networking.k8s.io"]
+  # No gateways and gatewayclasses as these are managed by cluster admins
+  resources: ["httproutes", "grpcroutes", "tcproutes", "tlsroutes", "udproutes", "referencegrants"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["gateway.networking.k8s.io"]
+  resources: ["httproutes/status", "grpcroutes/status", "tcproutes/status", "tlsroutes/status", "udproutes/status"]
+  verbs: ["get"]
