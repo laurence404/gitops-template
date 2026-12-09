@@ -1,7 +1,5 @@
 Two `ApplicationSets` named `gitops-helm` and `gitops-kustomize` in the `argocd` namespace watch this repo and create `Application` resources for each directory containing `Chart.yaml` or `kustomization.yaml`, respectively. This creates a new namespace using the name of the directory and the helm chart or kustomization contained in the directory is deployed into it (unless resources within the chart override by specifying `.metadata.namespace`)
 
-Note - ApplicationSets are not currently visible in the ArgoCD UI. If it's not working as expected, you'll need to inspect `.status` using `kubectl` or a tool like [Headlamp](https://headlamp.dev/)
-
 ## Updates
 
 ### Apps
@@ -18,13 +16,13 @@ All Helm charts are passed the following parameters:
 * `aud` - the aud in the JWT sent by Cloudflare (only necessary if you want to perform additional validation)
 * `teamName` - required to validate the JWT sent by Cloudflare (only necessary if you want to perform additional validation)
 
-Due a limitation in helm, you can't pass these into a subchart, or construct a new value for a subchart using these values. In this case hardcode their values.
+Due to a limitation in Helm, you can't pass these into a subchart, or construct a new value for a subchart using these values. In this case hardcode their values.
 
 ## Deleting apps
 
-To remove an app, remove the `templates` subdirectory and any subcharts included in `Charts.yaml` and wait for the Application to go out of sync. Then manually sync with the prune option selected, or delete the Application. Once this is complete remove the directory from this repo and the empty namespace in Kubernetes.
+To remove an app, remove the `templates` subdirectory and any subcharts included in `Chart.yaml` and wait for the Application to go out of sync. Then manually sync with the prune option selected, or delete the Application. Once this is complete remove the directory from this repo and the empty namespace in Kubernetes.
 
-If you remove the app directory without following the above, for safety ArgoCD is configured to not remove any resources it created and you'll need to manually clean them up (the namespace and any non-namespaced resources like CRDs).
+If you remove the app directory without following the above, for safety Argo CD is configured to not remove any resources it created and you'll need to manually clean them up (the namespace and any non-namespaced resources like CRDs).
 
 > [!NOTE]  
 > Renaming a directory will result in a delete and create of the Application - you will need to clean up resources manually
@@ -35,6 +33,6 @@ If you remove the app directory without following the above, for safety ArgoCD i
 * cert-manager - used to provision the certificate for access from the local/private network (i.e. `https://*.local.yourdomain.com`)
 * cloudflared - used to expose apps to the public Internet with Cloudflare handling authentication (i.e. `https://*.yourdomain.com`)
 * kube-system - includes Cilium CNI
-* local-path-storage - used to provision PVCs from local storage
+* local-path-provisioner - used to provision PVCs from local storage
 * traefik - configures Traefik (Ingress controller) to log Cloudflare headers and to use the certificate provisioned by cert-manager
 * whoami - an example app which echos back the request
